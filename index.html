@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emoji Encoder/Decoder</title>
+    <style>
+        :root {
+            --primary-color: #4a6cf7;
+            --primary-dark: #3a5ce5;
+            --secondary-color: #6c757d;
+            --light-bg: #f8f9fa;
+            --dark-bg: #343a40;
+            --text-color: #212529;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--secondary-color);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .app-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            font-weight: 600;
+            border: none;
+            background: none;
+            color: var(--secondary-color);
+            transition: var(--transition);
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: var(--border-radius);
+            resize: vertical;
+            min-height: 120px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: var(--light-bg);
+            border-radius: var(--border-radius);
+            display: none;
+        }
+
+        .result-container.active {
+            display: block;
+        }
+
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .result-content {
+            white-space: pre-wrap;
+            word-break: break-all;
+            background-color: white;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            border: 1px solid #e9ecef;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .info-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .info-section h2 {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .info-section p {
+            margin-bottom: 15px;
+        }
+
+        .info-section ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 20px;
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+
+        .credit {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .app-container {
+                padding: 20px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Emoji Encoder/Decoder</h1>
+            <p class="subtitle">Convert text to emoji sequences and back again. A modern implementation of the emoji-encoder concept.</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="tabs">
+                <button class="tab active" data-tab="encode">Encode Text</button>
+                <button class="tab" data-tab="decode">Decode Emoji</button>
+            </div>
+            
+            <div class="tab-content active" id="encode-tab">
+                <div class="input-group">
+                    <label for="text-input">Text to encode:</label>
+                    <textarea id="text-input" placeholder="Enter text to encode into emojis..."></textarea>
+                </div>
+                
+                <div class="button-group">
+                    <button id="encode-btn" class="btn-primary">Encode to Emoji</button>
+                    <button id="clear-encode" class="btn-secondary">Clear</button>
+                </div>
+                
+                <div class="result-container" id="encode-result">
+                    <div class="result-title">
+                        Encoded Result:
+                        <button class="copy-btn" data-target="encode-result-content">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            Copy
+                        </button>
+                    </div>
+                    <div class="result-content" id="encode-result-content"></div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="decode-tab">
+                <div class="input-group">
+                    <label for="emoji-input">Emoji to decode:</label>
+                    <textarea id="emoji-input" placeholder="Enter emoji sequence to decode..."></textarea>
+                </div>
+                
+                <div class="button-group">
+                    <button id="decode-btn" class="btn-primary">Decode to Text</button>
+                    <button id="clear-decode" class="btn-secondary">Clear</button>
+                </div>
+                
+                <div class="result-container" id="decode-result">
+                    <div class="result-title">
+                        Decoded Result:
+                        <button class="copy-btn" data-target="decode-result-content">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            Copy
+                        </button>
+                    </div>
+                    <div class="result-content" id="decode-result-content"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h2>How It Works</h2>
+            <p>This tool encodes text into sequences of emojis and decodes emoji sequences back to text using a custom encoding scheme.</p>
+            
+            <h3>Encoding Process:</h3>
+            <ul>
+                <li>Each character is converted to its Unicode code point</li>
+                <li>The code point is represented using a combination of emojis</li>
+                <li>Special emojis are used as markers for the encoding</li>
+            </ul>
+            
+            <h3>Decoding Process:</h3>
+            <ul>
+                <li>The emoji sequence is parsed according to the encoding rules</li>
+                <li>Code points are reconstructed from the emoji combinations</li>
+                <li>The original text is restored from the decoded code points</li>
+            </ul>
+            
+            <p>This implementation is based on the concept from the original emoji-encoder project by paulgb.</p>
+        </div>
+        
+        <footer>
+            <p>Emoji Encoder/Decoder Tool &copy; 2023</p>
+        </footer>
+        
+        <div class="credit">@thesajidalam</div>
+    </div>
+
+    <script>
+        // Emoji mapping for encoding
+        const emojiMap = {
+            '0': '0️⃣',
+            '1': '1️⃣',
+            '2': '2️⃣',
+            '3': '3️⃣',
+            '4': '4️⃣',
+            '5': '5️⃣',
+            '6': '6️⃣',
+            '7': '7️⃣',
+            '8': '8️⃣',
+            '9': '9️⃣',
+            'a': '🇦',
+            'b': '🇧',
+            'c': '🇨',
+            'd': '🇩',
+            'e': '🇪',
+            'f': '🇫'
+        };
+
+        // Reverse mapping for decoding
+        const reverseEmojiMap = {};
+        for (const [key, value] of Object.entries(emojiMap)) {
+            reverseEmojiMap[value] = key;
+        }
+
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+                
+                // Clear any visible results
+                document.querySelectorAll('.result-container').forEach(container => {
+                    container.classList.remove('active');
+                });
+            });
+        });
+
+        // Encode function
+        document.getElementById('encode-btn').addEventListener('click', () => {
+            const textInput = document.getElementById('text-input').value;
+            if (!textInput.trim()) {
+                alert('Please enter some text to encode.');
+                return;
+            }
+            
+            let encoded = '';
+            for (let i = 0; i < textInput.length; i++) {
+                const charCode = textInput.charCodeAt(i);
+                // Convert to hexadecimal
+                const hex = charCode.toString(16);
+                
+                // Encode each hex digit with corresponding emoji
+                let encodedChar = '';
+                for (let j = 0; j < hex.length; j++) {
+                    encodedChar += emojiMap[hex[j]] || hex[j];
+                }
+                
+                // Add separator between characters (using a different emoji)
+                if (i > 0) {
+                    encoded += '➡️';
+                }
+                
+                encoded += encodedChar;
+            }
+            
+            // Show result
+            document.getElementById('encode-result-content').textContent = encoded;
+            document.getElementById('encode-result').classList.add('active');
+        });
+
+        // Decode function
+        document.getElementById('decode-btn').addEventListener('click', () => {
+            const emojiInput = document.getElementById('emoji-input').value;
+            if (!emojiInput.trim()) {
+                alert('Please enter an emoji sequence to decode.');
+                return;
+            }
+            
+            try {
+                // Split by separator
+                const encodedChars = emojiInput.split('➡️');
+                let decoded = '';
+                
+                for (const encodedChar of encodedChars) {
+                    // Convert emojis back to hex digits
+                    let hex = '';
+                    // Use regex to match emoji sequences
+                    const emojiRegex = new RegExp(Object.keys(reverseEmojiMap).join('|'), 'g');
+                    const matches = encodedChar.match(emojiRegex);
+                    
+                    if (matches) {
+                        for (const emoji of matches) {
+                            hex += reverseEmojiMap[emoji];
+                        }
+                    } else {
+                        // If no emojis matched, try to use the text as-is (for fallback)
+                        hex = encodedChar;
+                    }
+                    
+                    // Convert hex to character
+                    const charCode = parseInt(hex, 16);
+                    if (!isNaN(charCode)) {
+                        decoded += String.fromCharCode(charCode);
+                    } else {
+                        decoded += '?'; // Placeholder for invalid sequences
+                    }
+                }
+                
+                // Show result
+                document.getElementById('decode-result-content').textContent = decoded;
+                document.getElementById('decode-result').classList.add('active');
+            } catch (error) {
+                alert('Error decoding the emoji sequence. Please check the input and try again.');
+                console.error(error);
+            }
+        });
+
+        // Clear buttons
+        document.getElementById('clear-encode').addEventListener('click', () => {
+            document.getElementById('text-input').value = '';
+            document.getElementById('encode-result').classList.remove('active');
+        });
+
+        document.getElementById('clear-decode').addEventListener('click', () => {
+            document.getElementById('emoji-input').value = '';
+            document.getElementById('decode-result').classList.remove('active');
+        });
+
+        // Copy functionality
+        document.querySelectorAll('.copy-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const targetId = button.getAttribute('data-target');
+                const content = document.getElementById(targetId).textContent;
+                
+                navigator.clipboard.writeText(content).then(() => {
+                    // Visual feedback
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Copied!';
+                    
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
